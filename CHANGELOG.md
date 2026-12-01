@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.0](https://github.com/I-No-oNe/baileys-agent-kit/compare/v0.4.0...v0.5.0) (2026-12-01)
+
+
+### Features
+
+* export resolveWhatsAppVersion and explain 405 refusals ([980f31c](https://github.com/I-No-oNe/baileys-agent-kit/commit/980f31c403e0baf5b8b90844b4de56f40bb52a31))
+
+
+### Bug Fixes
+
+* connect with the live WhatsApp Web version ([502a795](https://github.com/I-No-oNe/baileys-agent-kit/commit/502a795f4289e40ea506a3b72bd849d199973d28))
+* **deps:** take cross-spawn 7.1.2 for GHSA-ghv9-86vm-4v8m ([8a63c30](https://github.com/I-No-oNe/baileys-agent-kit/commit/8a63c301f393221e8fda13024314f84f24a5f1e6))
+
 ## [0.4.0](https://github.com/I-No-oNe/baileys-agent-kit/compare/v0.3.3...v0.4.0) (2026-10-17)
 
 
