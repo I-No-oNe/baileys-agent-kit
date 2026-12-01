@@ -68,8 +68,8 @@ jobs:
       - if: steps.package.outputs.published != 'true'
         run: npm audit --omit=dev --audit-level=high
 
+      # npm trusted publishing: the id-token permission above proves this workflow to npm, so no
+      # token is stored or expires. Needs npm 11.5.1+ (Node 24 ships it).
       - name: Publish package
         if: steps.package.outputs.published != 'true'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --access public --provenance
