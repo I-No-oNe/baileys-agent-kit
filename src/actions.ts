@@ -51,8 +51,15 @@ export const actionSchema = z.discriminatedUnion("action", [
 
 export type AgentAction = z.infer<typeof actionSchema>;
 
-export const llmTool = {
+/** A tool definition for LLM APIs; inputSchema is the JSON Schema of AgentAction. */
+export type LlmTool = {
+  readonly name: "whatsapp";
+  readonly description: string;
+  readonly inputSchema: { readonly type: "object"; readonly [key: string]: unknown };
+};
+
+export const llmTool: LlmTool = {
   name: "whatsapp",
   description: "Send, receive, and manage WhatsApp messages and groups through a linked account, download received media, and check which numbers use WhatsApp.",
-  inputSchema: { type: "object" as const, ...z.toJSONSchema(actionSchema) },
-} as const;
+  inputSchema: { ...z.toJSONSchema(actionSchema), type: "object" },
+};

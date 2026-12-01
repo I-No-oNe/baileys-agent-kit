@@ -1,4 +1,4 @@
-export { actionSchema, llmTool, MAX_INLINE_DOCUMENT_BYTES, type AgentAction } from "./actions";
+export { actionSchema, llmTool, MAX_INLINE_DOCUMENT_BYTES, type AgentAction, type LlmTool } from "./actions";
 export { createAuthState, storageBackendFromEnv, type AuthStateFactory, type AuthStateHandle, type StorageBackend } from "./auth";
 export { createFileAuthState } from "./auth/file";
 export { createGcsAuthState, type GcsAuthStateOptions } from "./auth/gcs";
