@@ -35,7 +35,7 @@ export async function connectWhatsApp(options: {
   if (!state.creds.registered && !state.creds.me) throw new Error("WhatsApp is not linked. Run npm run wa:pair.");
 
   const { version, isLatest } = await resolveWhatsAppVersion();
-  if (!isLatest) console.warn("Could not fetch the latest WhatsApp protocol version; using Baileys' bundled fallback.");
+  if (!isLatest) console.warn("Could not look up the current WhatsApp Web version; using Baileys' bundled fallback.");
   const credentialSaver = createCoalescedSaver(saveCreds);
   const logger = createBaileysLogger();
 
@@ -70,7 +70,7 @@ export async function connectWhatsApp(options: {
             if (status === DisconnectReason.loggedOut) {
               reject(new NonRetryableConnectionError("WhatsApp session logged out. Pair again."));
             } else if (status === 405) {
-              reject(new NonRetryableConnectionError("WhatsApp rejected this protocol version (HTTP 405). Update Baileys and run the compatibility check."));
+              reject(new NonRetryableConnectionError(`WhatsApp rejected protocol version ${version.join(".")} (HTTP 405)${isLatest ? "" : " after the version lookup failed"}. Run doctor.`));
             } else {
               reject(lastDisconnect?.error ?? new Error("Connection closed."));
             }

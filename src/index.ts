@@ -10,6 +10,7 @@ export { onIncomingMessage, type InboundMedia, type InboundMediaKind, type Inbou
 export { explainError, type ExplainedFailure } from "./explain-error";
 export { decryptState, encryptState, restoreGitHubState, saveGitHubState, setupGitHubState } from "./github-state";
 export { toJid } from "./jid";
+export { resolveWhatsAppVersion } from "./wa-version";
 export { detectLocalCountryCode, prefersPairingCode, type LocalRegionSignals } from "./local-region";
 export { createRecentAccountsCollector, type RecentAccount } from "./recent-accounts";
 export { RiskGuard, riskConfigFromEnv, type RiskConfig } from "./risk-guard";

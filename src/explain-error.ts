@@ -171,7 +171,7 @@ export function explainError(error: unknown): ExplainedFailure {
       "WHATSAPP_PROTOCOL_MISMATCH",
       "WhatsApp rejected or outgrew the current protocol implementation.",
       "WhatsApp changed its web protocol or the installed Baileys version is stale.",
-      ["Update baileys-agent-kit and its locked Baileys dependency.", "Run 'baileys-agent doctor' and the compatibility check before retrying."],
+      ["Run 'baileys-agent doctor': if it cannot fetch the current WhatsApp protocol version, restore access to web.whatsapp.com and retry.", "If the lookup works and WhatsApp still refuses, update baileys-agent-kit and its locked Baileys dependency."],
       false,
       details,
     );

@@ -413,7 +413,8 @@ Leave a `WA_MAX_*` environment value empty or whitespace-only to disable that li
 ## Updates and releases
 
 - Dependabot checks Baileys and other npm dependencies daily and Actions weekly.
-- CI runs tests, types, production build, and a live WhatsApp protocol comparison for every pull request.
+- Sockets announce the WhatsApp Web version that web.whatsapp.com serves at connect time (`resolveWhatsAppVersion`), falling back to the Baileys constant only when that lookup fails. A stale constant is what WhatsApp refuses with 405.
+- CI runs tests, types, production build, and a live WhatsApp Web version lookup for every pull request.
 - Non-major Dependabot updates request auto-merge. Enable repository auto-merge and require the `CI / validate` check on `main`; otherwise GitHub safely leaves the PR open.
 - A failed scheduled protocol check opens or updates one GitHub issue instead of failing silently.
 - Release Please maintains versions, changelog entries, tags, and GitHub Releases from conventional commits on `main`.
