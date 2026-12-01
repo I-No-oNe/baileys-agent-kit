@@ -1,9 +1,10 @@
-import { DEFAULT_CONNECTION_CONFIG, fetchLatestBaileysVersion } from "@whiskeysockets/baileys";
+import { DEFAULT_CONNECTION_CONFIG, fetchLatestWaWebVersion } from "@whiskeysockets/baileys";
 
-const latest = await fetchLatestBaileysVersion();
-if (!latest.isLatest) throw new Error("Could not fetch the current WhatsApp Web version.", { cause: latest.error });
+// Sockets announce the live web.whatsapp.com revision, so the check that matters
+// is that this lookup still works; without it they fall back to a constant
+// WhatsApp may already refuse.
+const live = await fetchLatestWaWebVersion();
+if (!live.isLatest) throw new Error("Could not read the live WhatsApp Web version.", { cause: live.error });
 
 const bundled = DEFAULT_CONNECTION_CONFIG.version.join(".");
-const current = latest.version.join(".");
-if (bundled !== current) throw new Error(`Baileys protocol is outdated: bundled ${bundled}, current ${current}.`);
-console.log(`WhatsApp compatibility current: ${current}`);
+console.log(`WhatsApp Web live ${live.version.join(".")} (Baileys bundled ${bundled}).`);

@@ -1,6 +1,6 @@
 import { Redis } from "@upstash/redis";
 import { randomUUID } from "node:crypto";
-import { DEFAULT_CONNECTION_CONFIG, fetchLatestBaileysVersion } from "@whiskeysockets/baileys";
+import { DEFAULT_CONNECTION_CONFIG, fetchLatestWaWebVersion } from "@whiskeysockets/baileys";
 import { createAuthState, storageBackendFromEnv, type AuthStateFactory, type StorageBackend } from "./auth";
 import { probeGcsStorage } from "./auth/gcs";
 import { baileysLogLevel } from "./baileys-logger";
@@ -56,11 +56,11 @@ export async function diagnoseWhatsApp(
   }
 
   try {
-    const latest = await fetchLatestBaileysVersion();
+    // Sockets announce the live revision, so a stale bundled one is only informational.
+    const latest = await fetchLatestWaWebVersion();
     if (latest.isLatest) {
       currentProtocol = latest.version.join(".");
       protocolCurrent = currentProtocol === bundledProtocol;
-      if (!protocolCurrent) problems.push(`Baileys protocol is outdated: bundled ${bundledProtocol}, current ${currentProtocol}.`);
     } else {
       problems.push("Could not fetch the current WhatsApp protocol version.");
     }

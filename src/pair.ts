@@ -1,10 +1,11 @@
-import makeWASocket, { DisconnectReason, fetchLatestBaileysVersion } from "@whiskeysockets/baileys";
+import makeWASocket, { DisconnectReason } from "@whiskeysockets/baileys";
 import { createAuthState, storageBackendFromEnv, type AuthStateFactory } from "./auth";
 import { createBaileysLogger } from "./baileys-logger";
 import { createCoalescedSaver } from "./coalesced-saver";
 import { acquireLocalAccountLock } from "./local-files";
 import { prefersPairingCode } from "./local-region";
 import { PAIRING_QR_TTL_MS } from "./pairing/constants";
+import { resolveWhatsAppVersion } from "./wa-version";
 
 export type PairingBroker = { url: string; secret: string };
 export type BrokerPairingSession = { id: string; shareUrl: string };
@@ -97,7 +98,7 @@ async function pairWhatsAppUnlocked(options: PairWhatsAppOptions): Promise<void>
   const accountId = options.accountId ?? process.env.WA_ACCOUNT_ID ?? "default";
   const { state, saveCreds } = await (options.authState ?? createAuthState)(accountId);
   throwIfCancelled(options.signal);
-  const { version } = await fetchLatestBaileysVersion();
+  const { version } = await resolveWhatsAppVersion();
   throwIfCancelled(options.signal);
   const credentialSaver = createCoalescedSaver(saveCreds);
   const pairingTimeoutMs = options.timeoutMs ?? 10 * 60_000;

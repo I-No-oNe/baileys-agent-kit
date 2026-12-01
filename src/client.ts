@@ -1,6 +1,5 @@
 import makeWASocket, {
   DisconnectReason,
-  fetchLatestBaileysVersion,
   isJidStatusBroadcast,
   proto,
   type WASocket,
@@ -10,6 +9,7 @@ import { createBaileysLogger } from "./baileys-logger";
 import { createCoalescedSaver } from "./coalesced-saver";
 import { rememberInboundMedia } from "./inbound";
 import { createRecentAccountsCollector, type RecentAccount } from "./recent-accounts";
+import { resolveWhatsAppVersion } from "./wa-version";
 
 const delay = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
@@ -34,7 +34,7 @@ export async function connectWhatsApp(options: {
   const { state, saveCreds } = await (options.authState ?? createAuthState)(accountId);
   if (!state.creds.registered && !state.creds.me) throw new Error("WhatsApp is not linked. Run npm run wa:pair.");
 
-  const { version, isLatest } = await fetchLatestBaileysVersion();
+  const { version, isLatest } = await resolveWhatsAppVersion();
   if (!isLatest) console.warn("Could not fetch the latest WhatsApp protocol version; using Baileys' bundled fallback.");
   const credentialSaver = createCoalescedSaver(saveCreds);
   const logger = createBaileysLogger();
