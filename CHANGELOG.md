@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.1](https://github.com/I-No-oNe/baileys-agent-kit/compare/v0.5.0...v0.5.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** move to Baileys 7.1.1 ([c8ea0b6](https://github.com/I-No-oNe/baileys-agent-kit/commit/c8ea0b6bdd2f238589c2f2ec3ee4a43eafe8d94d))
+* **deps:** take ws 8.23.1 for GHSA-37g9-w4hg-h9qr ([dc88466](https://github.com/I-No-oNe/baileys-agent-kit/commit/dc88466a18e9c64e970dd78375f27d6dba9c32d3))
+
 ## [0.5.0](https://github.com/I-No-oNe/baileys-agent-kit/compare/v0.4.0...v0.5.0) (2026-12-01)
 
 
