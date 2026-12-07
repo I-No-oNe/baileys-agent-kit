@@ -1,4 +1,4 @@
-name: Publish to npm
+name: Publish package
 
 on:
   release:
@@ -78,6 +78,7 @@ jobs:
 
       # npm trusted publishing: the id-token permission above proves this workflow to npm, so no
       # token is stored or expires. Needs npm 11.5.1+ (Node 24 ships it).
+      # Off until the npm trusted publisher is configured: set the NPM_PUBLISH repository variable to true.
       - name: Publish package
-        if: steps.package.outputs.published != 'true'
+        if: steps.package.outputs.published != 'true' && vars.NPM_PUBLISH == 'true'
         run: npm publish --access public --provenance

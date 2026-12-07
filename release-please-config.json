@@ -4,7 +4,10 @@
       "release-type": "node",
       "package-name": "baileys-agent-kit",
       "include-component-in-tag": false,
-      "changelog-path": "CHANGELOG.md"
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        "README.md"
+      ]
     }
   }
 }

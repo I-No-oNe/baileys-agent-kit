@@ -6,27 +6,29 @@ An LLM-friendly TypeScript layer over Baileys for local CLI/MCP use and optional
 
 ## Install and download
 
-Requires Node.js 20 or newer. Install the library in a project:
+Requires Node.js 20 or newer. Releases ship as a package tarball on the [Releases page](https://github.com/I-No-oNe/baileys-agent-kit/releases) (npm publishing is paused). Install the library in a project:
 
+<!-- x-release-please-start-version -->
 ```bash
-npm install baileys-agent-kit
+npm install https://github.com/I-No-oNe/baileys-agent-kit/releases/download/v0.5.1/baileys-agent-kit-0.5.1.tgz
 ```
 
 Run the CLI without installing it globally:
 
 ```bash
-npx --yes --package baileys-agent-kit baileys-agent doctor
+npx --yes --package https://github.com/I-No-oNe/baileys-agent-kit/releases/download/v0.5.1/baileys-agent-kit-0.5.1.tgz baileys-agent doctor
 ```
 
 Or install the two CLI commands globally:
 
 ```bash
-npm install --global baileys-agent-kit
+npm install --global https://github.com/I-No-oNe/baileys-agent-kit/releases/download/v0.5.1/baileys-agent-kit-0.5.1.tgz
 baileys-agent doctor
 baileys-agent-mcp
 ```
+<!-- x-release-please-end -->
 
-GitHub provides source archives on the [Releases page](https://github.com/I-No-oNe/baileys-agent-kit/releases). This TypeScript package does not ship standalone desktop executables.
+This TypeScript package does not ship standalone desktop executables.
 
 ## Runtime design
 
@@ -182,18 +184,20 @@ The `baileys-agent-mcp` stdio server exposes five tools:
 
 Pairing tools return the current QR as an MCP `image/png` content block, plus its expiry time. On an Israeli local runtime, `whatsapp_pair_start` without `phoneNumber` returns `PAIRING_PHONE_NUMBER_REQUIRED` so the agent can request `+972...` privately and retry for a one-time code. Other regions return a QR by default. Compatible apps can display the image or code and request status until connected. The MCP process remains alive while the phone completes pairing.
 
-This repository includes a project-scoped [.mcp.json](.mcp.json). After publishing, a generic MCP client configuration is:
+This repository includes a project-scoped [.mcp.json](.mcp.json). A generic MCP client configuration is:
 
+<!-- x-release-please-start-version -->
 ```json
 {
   "mcpServers": {
     "baileys-agent-kit": {
       "command": "npx",
-      "args": ["-y", "-p", "baileys-agent-kit", "baileys-agent-mcp"]
+      "args": ["-y", "-p", "https://github.com/I-No-oNe/baileys-agent-kit/releases/download/v0.5.1/baileys-agent-kit-0.5.1.tgz", "baileys-agent-mcp"]
     }
   }
 }
 ```
+<!-- x-release-please-end -->
 
 Pass optional storage and safety environment variables through the agent app’s MCP configuration or launch environment. Never embed secrets in a committed configuration file. With no storage variables, MCP uses the free local file backend.
 
