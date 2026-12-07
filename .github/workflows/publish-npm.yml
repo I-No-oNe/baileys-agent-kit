@@ -10,7 +10,8 @@ on:
         required: true
 
 permissions:
-  contents: read
+  # write: attach the package tarball to the GitHub Release.
+  contents: write
   id-token: write
 
 concurrency:
@@ -67,6 +68,13 @@ jobs:
         run: npm run test:mcp
       - if: steps.package.outputs.published != 'true'
         run: npm audit --omit=dev --audit-level=high
+
+      # Consumers can install from the release even when the registry refuses the publish.
+      - name: Attach package tarball to the GitHub Release
+        if: steps.package.outputs.published != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$RELEASE_TAG" "$(npm pack --silent)" --clobber
 
       # npm trusted publishing: the id-token permission above proves this workflow to npm, so no
       # token is stored or expires. Needs npm 11.5.1+ (Node 24 ships it).
