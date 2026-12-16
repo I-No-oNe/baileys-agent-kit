@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.2](https://github.com/I-No-oNe/baileys-agent-kit/compare/v0.5.1...v0.5.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** bump semver to 7.8.6 (CVE-2026-137201) ([#91](https://github.com/I-No-oNe/baileys-agent-kit/issues/91)) ([4bad101](https://github.com/I-No-oNe/baileys-agent-kit/commit/4bad10166241db05725897043cb8d06a431aa3a0))
+
 ## [0.5.1](https://github.com/I-No-oNe/baileys-agent-kit/compare/v0.5.0...v0.5.1) (2026-12-07)
 
 
