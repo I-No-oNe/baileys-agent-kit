@@ -8,6 +8,7 @@ import {
 } from "@whiskeysockets/baileys";
 import { requiredEnv } from "../env";
 import { validateAccountId } from "../local-files";
+import { reviveKey } from "./types";
 
 const encode = (value: unknown) => JSON.stringify(value, BufferJSON.replacer);
 const decode = <T>(value: string) => JSON.parse(value, BufferJSON.reviver) as T;
@@ -36,7 +37,7 @@ export async function createUpstashAuthState(accountId = process.env.WA_ACCOUNT_
         const values = await redis.mget<(string | null)[]>(keys);
         const result: { [id: string]: SignalDataTypeMap[T] } = {};
         values.forEach((value, index) => {
-          if (value) result[ids[index]] = decode<SignalDataTypeMap[T]>(value);
+          if (value) result[ids[index]] = reviveKey(type, decode(value));
         });
         return result;
       },

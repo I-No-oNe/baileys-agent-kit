@@ -7,7 +7,7 @@ import {
 } from "@whiskeysockets/baileys";
 import { unlink } from "node:fs/promises";
 import { localStatePath, readOptionalFile, validateAccountId, writePrivateFile } from "../local-files";
-import type { AuthStateHandle } from "./types";
+import { reviveKey, type AuthStateHandle } from "./types";
 
 type StoredAuth = {
   version: 1;
@@ -44,7 +44,7 @@ export async function createFileAuthState(accountId = process.env.WA_ACCOUNT_ID 
         const entries = stored.keys[type] ?? {};
         const result: { [id: string]: SignalDataTypeMap[T] } = {};
         for (const id of ids) {
-          if (entries[id] !== undefined) result[id] = entries[id] as SignalDataTypeMap[T];
+          if (entries[id] !== undefined) result[id] = reviveKey(type, entries[id]);
         }
         return result;
       },

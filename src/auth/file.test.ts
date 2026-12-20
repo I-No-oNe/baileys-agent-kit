@@ -1,3 +1,4 @@
+import { proto } from "@whiskeysockets/baileys";
 import assert from "node:assert/strict";
 import { access, mkdtemp, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -48,6 +49,26 @@ test("clear removes the stored file and resets credentials", async () => {
     await assert.rejects(access(localStatePath("test-account", "auth.json")));
     assert.equal(handle.state.creds.registered, false);
     await handle.clear!();
+  } finally {
+    if (original === undefined) delete process.env.WA_STATE_DIR;
+    else process.env.WA_STATE_DIR = original;
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("restores app-state sync keys as bytes after a reload", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "baileys-agent-auth-"));
+  const original = process.env.WA_STATE_DIR;
+  process.env.WA_STATE_DIR = directory;
+  try {
+    const first = await createFileAuthState("test-account");
+    const keyData = new Uint8Array(32).fill(7);
+    await first.state.keys.set({ "app-state-sync-key": { id: proto.Message.AppStateSyncKeyData.create({ keyData }) } });
+
+    const second = await createFileAuthState("test-account");
+    const { id } = await second.state.keys.get("app-state-sync-key", ["id"]);
+    assert.ok(id.keyData instanceof Uint8Array);
+    assert.deepEqual([...id.keyData], [...keyData]);
   } finally {
     if (original === undefined) delete process.env.WA_STATE_DIR;
     else process.env.WA_STATE_DIR = original;

@@ -9,7 +9,7 @@ import {
 import { requiredEnv } from "../env";
 import { decryptState, encryptState } from "../github-state";
 import { validateAccountId } from "../local-files";
-import type { AuthStateHandle } from "./types";
+import { reviveKey, type AuthStateHandle } from "./types";
 
 const PURPOSE = "gcs-auth";
 const METADATA_TOKEN_URL = "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token";
@@ -204,7 +204,7 @@ export async function createGcsAuthState(
         const entries = stored.keys[type] ?? {};
         const result: { [id: string]: SignalDataTypeMap[T] } = {};
         for (const id of ids) {
-          if (entries[id] !== undefined) result[id] = entries[id] as SignalDataTypeMap[T];
+          if (entries[id] !== undefined) result[id] = reviveKey(type, entries[id]);
         }
         return result;
       },
