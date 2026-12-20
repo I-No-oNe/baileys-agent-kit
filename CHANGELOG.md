@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.3](https://github.com/I-No-oNe/baileys-agent-kit/compare/v0.5.2...v0.5.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* **auth:** restore app-state sync keys as bytes after a reload ([2bd218a](https://github.com/I-No-oNe/baileys-agent-kit/commit/2bd218a3dc570550672249c1cdef125d96551bb3))
+
 ## [0.5.2](https://github.com/I-No-oNe/baileys-agent-kit/compare/v0.5.1...v0.5.2) (2026-12-20)
 
 
