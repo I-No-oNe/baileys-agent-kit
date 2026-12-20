@@ -10,19 +10,19 @@ Requires Node.js 20 or newer. Releases ship as a package tarball on the [Release
 
 <!-- x-release-please-start-version -->
 ```bash
-npm install https://github.com/I-No-oNe/baileys-agent-kit/releases/download/v0.5.3/baileys-agent-kit-0.5.1.tgz
+npm install https://github.com/I-No-oNe/baileys-agent-kit/releases/download/v0.5.4/baileys-agent-kit-0.5.1.tgz
 ```
 
 Run the CLI without installing it globally:
 
 ```bash
-npx --yes --package https://github.com/I-No-oNe/baileys-agent-kit/releases/download/v0.5.3/baileys-agent-kit-0.5.1.tgz baileys-agent doctor
+npx --yes --package https://github.com/I-No-oNe/baileys-agent-kit/releases/download/v0.5.4/baileys-agent-kit-0.5.1.tgz baileys-agent doctor
 ```
 
 Or install the two CLI commands globally:
 
 ```bash
-npm install --global https://github.com/I-No-oNe/baileys-agent-kit/releases/download/v0.5.3/baileys-agent-kit-0.5.1.tgz
+npm install --global https://github.com/I-No-oNe/baileys-agent-kit/releases/download/v0.5.4/baileys-agent-kit-0.5.1.tgz
 baileys-agent doctor
 baileys-agent-mcp
 ```
@@ -194,7 +194,7 @@ This repository includes a project-scoped [.mcp.json](.mcp.json). A generic MCP 
   "mcpServers": {
     "baileys-agent-kit": {
       "command": "npx",
-      "args": ["-y", "-p", "https://github.com/I-No-oNe/baileys-agent-kit/releases/download/v0.5.3/baileys-agent-kit-0.5.1.tgz", "baileys-agent-mcp"]
+      "args": ["-y", "-p", "https://github.com/I-No-oNe/baileys-agent-kit/releases/download/v0.5.4/baileys-agent-kit-0.5.1.tgz", "baileys-agent-mcp"]
     }
   }
 }
