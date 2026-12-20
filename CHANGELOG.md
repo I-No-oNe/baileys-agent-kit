@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.4](https://github.com/I-No-oNe/baileys-agent-kit/compare/v0.5.3...v0.5.4) (2026-12-20)
+
+
+### Bug Fixes
+
+* **send:** wait for the delivery receipt before closing the connection ([3db5c51](https://github.com/I-No-oNe/baileys-agent-kit/commit/3db5c51ac89e09898a4149feaa560cbcdcb76fba))
+
 ## [0.5.3](https://github.com/I-No-oNe/baileys-agent-kit/compare/v0.5.2...v0.5.3) (2026-12-20)
 
 
