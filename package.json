@@ -39,6 +39,7 @@
     "test": "tsx --test \"src/**/*.test.ts\"",
     "wa:pair-link": "tsx scripts/create-pairing-link.ts",
     "wa:pair": "tsx scripts/pair.ts",
+    "wa:history": "tsx scripts/export-history.ts",
     "wa:run": "tsx scripts/run-action.ts",
     "wa:state": "tsx src/cli.ts github-state",
     "wa:compat": "tsx scripts/check-compatibility.ts",
