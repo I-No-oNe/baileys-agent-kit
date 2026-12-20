@@ -319,3 +319,66 @@ test("checks a batch of numbers in one WhatsApp lookup and keeps the caller's or
     { number: "15550000002@s.whatsapp.net", onWhatsApp: true, jid: "15550000002@s.whatsapp.net" },
   ]);
 });
+
+function socketWithEvents(messageId: string, user?: { id: string; lid?: string }) {
+  const listeners = new Map<string, Set<(payload: unknown) => void>>();
+  const socket = {
+    user,
+    ev: {
+      on(event: string, listener: (payload: unknown) => void) {
+        listeners.set(event, (listeners.get(event) ?? new Set()).add(listener));
+      },
+      off(event: string, listener: (payload: unknown) => void) {
+        listeners.get(event)?.delete(listener);
+      },
+    },
+    async sendMessage(jid: string) {
+      return { key: { id: messageId, remoteJid: jid } };
+    },
+  } as unknown as WASocket;
+  const emit = (event: string, payload: unknown) => {
+    for (const listener of listeners.get(event) ?? []) listener(payload);
+  };
+  const listenerCount = () => [...listeners.values()].reduce((total, set) => total + set.size, 0);
+  return { socket, emit, listenerCount };
+}
+
+test("reports a send as delivered once the recipient's receipt arrives", async () => {
+  const { socket, emit, listenerCount } = socketWithEvents("message-1");
+  const pending = executeAction(socket, { action: "send_text", to: "972501234567", text: "Hello" }, { deliveryWaitMs: 5_000 });
+  setImmediate(() => {
+    emit("messages.update", [{ key: { id: "message-1" }, update: { status: 2 } }]);
+    emit("messages.update", [{ key: { id: "another-message" }, update: { status: 3 } }]);
+    emit("messages.update", [{ key: { id: "message-1" }, update: { status: 3 } }]);
+  });
+
+  assert.deepEqual(await pending, { messageId: "message-1", recipient: "972501234567@s.whatsapp.net", delivered: true });
+  assert.equal(listenerCount(), 0);
+});
+
+test("reports a group send as delivered on a member's delivery receipt", async () => {
+  const { socket, emit } = socketWithEvents("group-message-1");
+  const pending = executeAction(socket, { action: "send_text", to: "120363000000@g.us", text: "Hello" }, { deliveryWaitMs: 5_000 });
+  setImmediate(() => {
+    emit("message-receipt.update", [{ key: { id: "group-message-1" }, receipt: { userJid: "1@lid", receiptTimestamp: 1 } }]);
+  });
+
+  assert.deepEqual(await pending, { messageId: "group-message-1", recipient: "120363000000@g.us", delivered: true });
+});
+
+test("reports a send as not delivered when no receipt arrives in time", async () => {
+  const { socket, emit, listenerCount } = socketWithEvents("message-1");
+  const pending = executeAction(socket, { action: "send_text", to: "972501234567", text: "Hello" }, { deliveryWaitMs: 20 });
+  setImmediate(() => emit("messages.update", [{ key: { id: "message-1" }, update: { status: 2 } }]));
+
+  assert.deepEqual(await pending, { messageId: "message-1", recipient: "972501234567@s.whatsapp.net", delivered: false });
+  assert.equal(listenerCount(), 0);
+});
+
+test("counts the own phone's acknowledgement as delivery for a message to the linked account itself", async () => {
+  const { socket, emit } = socketWithEvents("self-message-1", { id: "972501234567:19@s.whatsapp.net" });
+  const pending = executeAction(socket, { action: "send_text", to: "972501234567", text: "Note" }, { deliveryWaitMs: 5_000 });
+  setImmediate(() => emit("messages.update", [{ key: { id: "self-message-1" }, update: { status: 2 } }]));
+
+  assert.deepEqual(await pending, { messageId: "self-message-1", recipient: "972501234567@s.whatsapp.net", delivered: true });
+});

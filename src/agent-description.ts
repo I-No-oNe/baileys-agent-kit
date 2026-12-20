@@ -21,6 +21,10 @@ export const agentDescription = {
     riskControlsAppliedByRun: true,
     numberChecksPerDayLimited: true,
   },
+  delivery: {
+    field: "delivered",
+    instruction: "A send waits up to 25 seconds for the recipient's delivery receipt. Report delivered: false as accepted by WhatsApp but not confirmed delivered, and do not resend it without asking.",
+  },
   failureContract: {
     fields: ["ok", "error", "code", "likelyCause", "nextSteps", "retryable", "details"],
     instruction: "Explain likelyCause to the user, follow nextSteps in order, and never retry automatically when retryable is false.",

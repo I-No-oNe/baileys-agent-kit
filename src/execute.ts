@@ -1,4 +1,4 @@
-import { type BaileysEventMap, type WASocket, type WAMessageKey } from "@whiskeysockets/baileys";
+import { jidNormalizedUser, proto, type BaileysEventMap, type WASocket, type WAMessageKey } from "@whiskeysockets/baileys";
 import { actionSchema, type AgentAction } from "./actions";
 import {
   downloadInboundMedia,
@@ -62,25 +62,111 @@ function waitForMessage(
   });
 }
 
-export async function executeAction(socket: WASocket, input: unknown, context: { recentAccounts?: RecentAccount[] } = {}): Promise<unknown> {
+type SentMessage = ReturnType<typeof messageResult> & { delivered?: boolean };
+
+/**
+ * Watches for the recipient's delivery receipt on messages sent over this socket. A connection that
+ * closes right after `sendMessage` resolves never learns whether the message arrived, and cannot
+ * answer a recipient device that asks for the message again.
+ */
+function createDeliveryTracker(socket: WASocket, waitMs: number) {
+  const { SERVER_ACK, DELIVERY_ACK } = proto.WebMessageInfo.Status;
+  const statuses = new Map<string, number>();
+  const waiters = new Map<string, () => void>();
+  const deadline = Date.now() + waitMs;
+  const ownJids = [socket.user?.id, socket.user?.lid].filter((jid) => jid !== undefined).map((jid) => jidNormalizedUser(jid));
+  // The linked account's own phone answers with a "sender" receipt, which Baileys reports as SERVER_ACK.
+  const requiredStatus = (recipient: string | null) => recipient && ownJids.includes(recipient) ? SERVER_ACK : DELIVERY_ACK;
+  const mark = (id: string | null | undefined, status: number) => {
+    if (!id) return;
+    statuses.set(id, Math.max(status, statuses.get(id) ?? 0));
+    waiters.get(id)?.();
+  };
+  const onUpdate = (updates: BaileysEventMap["messages.update"]) => {
+    for (const { key: updated, update } of updates) mark(updated.id, update.status ?? 0);
+  };
+  const onReceipt = (receipts: BaileysEventMap["message-receipt.update"]) => {
+    for (const { key: receipted, receipt } of receipts) {
+      if (receipt.receiptTimestamp) mark(receipted.id, DELIVERY_ACK);
+    }
+  };
+  socket.ev.on("messages.update", onUpdate);
+  socket.ev.on("message-receipt.update", onReceipt);
+
+  return {
+    confirm({ messageId: id, recipient }: ReturnType<typeof messageResult>): Promise<boolean> {
+      if (!id) return Promise.resolve(false);
+      const reached = () => (statuses.get(id) ?? 0) >= requiredStatus(recipient);
+      if (reached()) return Promise.resolve(true);
+      return new Promise((resolve) => {
+        const timeout = setTimeout(() => {
+          waiters.delete(id);
+          resolve(false);
+        }, Math.max(0, deadline - Date.now()));
+        waiters.set(id, () => {
+          if (!reached()) return;
+          clearTimeout(timeout);
+          waiters.delete(id);
+          resolve(true);
+        });
+      });
+    },
+    dispose() {
+      socket.ev.off("messages.update", onUpdate);
+      socket.ev.off("message-receipt.update", onReceipt);
+    },
+  };
+}
+
+export async function executeAction(
+  socket: WASocket,
+  input: unknown,
+  context: {
+    recentAccounts?: RecentAccount[];
+    /**
+     * Keep each sent message open this long for the recipient's delivery receipt and report it as
+     * `delivered`. Meant for a connection that closes after the action; leave unset on a long-lived socket.
+     */
+    deliveryWaitMs?: number;
+  } = {},
+): Promise<unknown> {
   const action: AgentAction = actionSchema.parse(input);
+  const tracker = context.deliveryWaitMs ? createDeliveryTracker(socket, context.deliveryWaitMs) : undefined;
+  const confirm = async (result: SentMessage): Promise<SentMessage> =>
+    tracker ? { ...result, delivered: await tracker.confirm(result) } : result;
+
+  try {
+    return await performAction(socket, action, context, confirm);
+  } finally {
+    tracker?.dispose();
+  }
+}
+
+async function performAction(
+  socket: WASocket,
+  action: AgentAction,
+  context: { recentAccounts?: RecentAccount[] },
+  confirm: (result: SentMessage) => Promise<SentMessage>,
+): Promise<unknown> {
+  const send = async (...sendArguments: Parameters<WASocket["sendMessage"]>) =>
+    confirm(messageResult(await socket.sendMessage(...sendArguments)));
 
   switch (action.action) {
     case "send_text":
-      return messageResult(await socket.sendMessage(toJid(action.to), { text: action.text }));
+      return send(toJid(action.to), { text: action.text });
     case "send_image":
-      return messageResult(await socket.sendMessage(toJid(action.to), { image: { url: action.url }, caption: action.caption }));
+      return send(toJid(action.to), { image: { url: action.url }, caption: action.caption });
     case "send_document":
-      return messageResult(await socket.sendMessage(toJid(action.to), {
+      return send(toJid(action.to), {
         document: action.data === undefined ? { url: action.url! } : Buffer.from(action.data, "base64"),
         fileName: action.fileName,
         mimetype: action.mimeType,
         caption: action.caption,
-      }));
+      });
     case "send_location":
-      return messageResult(await socket.sendMessage(toJid(action.to), { location: { degreesLatitude: action.latitude, degreesLongitude: action.longitude, name: action.name, address: action.address } }));
+      return send(toJid(action.to), { location: { degreesLatitude: action.latitude, degreesLongitude: action.longitude, name: action.name, address: action.address } });
     case "send_poll":
-      return messageResult(await socket.sendMessage(toJid(action.to), { poll: { name: action.question, values: action.options, selectableCount: action.selectableCount ?? 1 } }));
+      return send(toJid(action.to), { poll: { name: action.question, values: action.options, selectableCount: action.selectableCount ?? 1 } });
     case "send_album": {
       const recipient = toJid(action.to);
       const expectedImageCount = action.items.filter((item) => item.type === "image").length;
@@ -102,11 +188,11 @@ export async function executeAction(socket: WASocket, input: unknown, context: {
       return {
         albumMessageId: parent.key.id ?? null,
         recipient: parent.key.remoteJid ?? null,
-        messages,
+        messages: await Promise.all(messages.map(confirm)),
       };
     }
     case "reply_text":
-      return messageResult(await socket.sendMessage(
+      return send(
         toJid(action.recipient),
         { text: action.text },
         {
@@ -115,7 +201,7 @@ export async function executeAction(socket: WASocket, input: unknown, context: {
             message: { conversation: action.quotedText },
           },
         },
-      ));
+      );
     case "react":
       return messageResult(await socket.sendMessage(toJid(action.recipient), { react: { text: action.emoji, key: key(action) } }));
     case "edit_text":

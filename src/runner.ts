@@ -10,6 +10,8 @@ import { RiskGuard, isSendAction, type RiskStore } from "./risk-guard";
 import { FileRiskStore } from "./risk-store-file";
 
 const LOCK_TTL_SECONDS = 10 * 60;
+/** The connection closes after each action, so a send stays open this long for the delivery receipt. */
+const DELIVERY_WAIT_MS = 25_000;
 
 export async function runAgentAction(
   input: unknown,
@@ -52,7 +54,10 @@ export async function runAgentAction(
         : {}),
     });
     close = connection.close;
-    const result = await executeAction(connection.socket, action, { recentAccounts: connection.recentAccounts });
+    const result = await executeAction(connection.socket, action, {
+      recentAccounts: connection.recentAccounts,
+      deliveryWaitMs: DELIVERY_WAIT_MS,
+    });
     await riskGuard.recordSuccess();
     return result;
   } catch (error) {

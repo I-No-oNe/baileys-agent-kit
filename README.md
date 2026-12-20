@@ -66,9 +66,11 @@ const result = await executeAction(connection.socket, {
   action: "send_text",
   to: "+972501234567",
   text: "Hello from an agent",
-});
+}, { deliveryWaitMs: 25_000 });
 await connection.close();
 ```
+
+`deliveryWaitMs` keeps a send open until the recipient's delivery receipt arrives and adds `delivered: true` or `false` to the result. Set it whenever the connection closes after the action, as the CLI, MCP server and GitHub Action do (25 seconds). Without it the result only means WhatsApp accepted the message. `delivered: false` means no receipt arrived in time, for example because the recipient is offline; the message may still arrive later, so do not resend it blindly.
 
 Reply to a text message using its ID and original text. Include `participant` when replying in a group. Set `fromMe: true` when quoting a message sent by the linked account:
 
