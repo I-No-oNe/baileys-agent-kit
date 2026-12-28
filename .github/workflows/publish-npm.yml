@@ -70,11 +70,15 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
 
       # Consumers can install from the release even when the registry refuses the publish.
+      # The unversioned copy keeps one version per README line, the only one release-please bumps.
       - name: Attach package tarball to the GitHub Release
         if: steps.package.outputs.published != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$RELEASE_TAG" "$(npm pack --silent)" --clobber
+        run: |
+          tarball="$(npm pack --silent)"
+          cp "$tarball" baileys-agent-kit.tgz
+          gh release upload "$RELEASE_TAG" "$tarball" baileys-agent-kit.tgz --clobber
 
       # npm trusted publishing: the id-token permission above proves this workflow to npm, so no
       # token is stored or expires. Needs npm 11.5.1+ (Node 24 ships it).
