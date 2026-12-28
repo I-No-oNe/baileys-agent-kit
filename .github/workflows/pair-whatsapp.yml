@@ -20,6 +20,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
+      # The pairing link is a bearer credential, and Actions logs and summaries are public in a public repository.
+      - name: Refuse to pair in a public repository
+        if: ${{ !github.event.repository.private }}
+        run: |
+          echo "::error::Run pairing from a private repository: this one is public, so anyone could open the pairing link."
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

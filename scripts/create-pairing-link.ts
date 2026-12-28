@@ -7,6 +7,8 @@ async function main() {
   const broker = pairingBrokerFromEnv();
   if (!broker) throw new Error("GitHub Actions pairing requires PAIRING_BROKER_URL and PAIRING_BROKER_SECRET.");
   const session = await createBrokerPairingSession(broker);
+  // The id is written to GITHUB_ENV, where a newline would define extra variables for later steps.
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(session.id)) throw new Error("The pairing broker returned an invalid session id.");
   if (process.env.GITHUB_ENV) {
     await appendFile(process.env.GITHUB_ENV, `PAIRING_SESSION_ID=${session.id}\n`);
   }
