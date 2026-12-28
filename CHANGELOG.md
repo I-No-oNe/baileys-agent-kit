@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.5.4](https://github.com/I-No-oNe/baileys-agent-kit/compare/v0.5.3...v0.5.4) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** update hono to 4.13.28 ([44f44c8](https://github.com/I-No-oNe/baileys-agent-kit/commit/44f44c8613b884eb3c574dd40bc3542eb55e09c2))
+* **docs:** install from an unversioned release tarball so release-please keeps the URLs current ([ac7ea5f](https://github.com/I-No-oNe/baileys-agent-kit/commit/ac7ea5fd6b5ca9962b727c856491153e3d2fb924))
+* **security:** refuse pairing in public repos, validate broker session id ([58e80ec](https://github.com/I-No-oNe/baileys-agent-kit/commit/58e80ec65197592acb35c3cad067535088a0ec7d))
+* **send:** wait for the delivery receipt before closing the connection ([3db5c51](https://github.com/I-No-oNe/baileys-agent-kit/commit/3db5c51ac89e09898a4149feaa560cbcdcb76fba))
+
 ## [0.5.3](https://github.com/I-No-oNe/baileys-agent-kit/compare/v0.5.2...v0.5.3) (2026-12-20)
 
 
